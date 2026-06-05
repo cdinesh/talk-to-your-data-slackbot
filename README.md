@@ -299,6 +299,34 @@ talk-to-your-data-slackbot/
 - **Python `<3.12`** — required by current dependency pins
 - **Post-MVP (not implemented):** Redis job queue, response cache, persistent audit log (`supporting/audit.py` is a stub)
 
+### Push to GitHub
+
+This folder is its own git repository (`main` branch). **Never commit `.env`** — it is gitignored.
+
+**Option A — GitHub CLI** (creates the remote repo and pushes):
+
+```bash
+cd talk-to-your-data-slackbot
+gh repo create talk-to-your-data-slackbot --public --source=. --remote=origin --push
+```
+
+**Option B — Create repo on GitHub manually**, then:
+
+```bash
+cd talk-to-your-data-slackbot
+git remote add origin https://github.com/YOUR_USERNAME/talk-to-your-data-slackbot.git
+git push -u origin main
+```
+
+**After making changes:**
+
+```bash
+git add -A
+git status          # confirm .env is not listed
+git commit -m "Describe your change"
+git push
+```
+
 ---
 
 ## Limitations
