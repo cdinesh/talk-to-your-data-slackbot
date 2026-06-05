@@ -1,0 +1,1 @@
+"""Formatter — Slack response builder."""

@@ -1,0 +1,46 @@
+[tool.poetry]
+name = "talk-to-your-data-slackbot"
+version = "0.1.0"
+description = "Slack agent for natural-language questions over governed Postgres data via PandasAI"
+authors = ["Future Proof Data Science"]
+readme = "README.md"
+packages = [{ include = "talk_to_your_data_slackbot" }]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<3.12"
+slack-bolt = "^1.21.0"
+python-dotenv = "^1.0.0"
+pyyaml = "^6.0.0"
+numpy = "^1.24.3"
+pandas = "^2.0.3"
+sqlalchemy = "^2.0.0"
+psycopg2-binary = "^2.9.0"
+pandasai = "^3.0.0"
+pandasai-litellm = "^0.0.1"
+pandasai-sql = "^0.1.7"
+litellm = "^1.79.0"
+openai = "^2.0.0"
+matplotlib = "^3.7.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0.0"
+ruff = "^0.6.5"
+black = "^24.8.0"
+
+[tool.poetry.scripts]
+slackbot = "talk_to_your_data_slackbot.main:run"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.black]
+line-length = 100
+target-version = ["py310"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

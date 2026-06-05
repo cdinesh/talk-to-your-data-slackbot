@@ -1,0 +1,128 @@
+id: payments
+source: public.payments
+keywords:
+  - payment
+  - payments
+  - revenue
+  - amount
+  - amount_usd
+  - method
+  - payment_method
+  - transaction
+  - transactions
+  - billing
+  - quarterly
+  - trend
+  - trends
+
+table: payments
+description: Contains payment transactions associated with subscriptions
+
+fields:
+  - name: payment_id
+    type: integer
+    description: Unique identifier for each payment
+    role: entity
+
+  - name: subscription_id
+    type: integer
+    description: Links each payment to a subscription
+    role: relationship
+    related_table: subscriptions
+    related_field: subscription_id
+
+  - name: payment_date
+    type: date
+    description: The date when the payment was made
+    role: dimension
+
+  - name: amount_usd
+    type: numeric
+    description: Payment amount in USD
+    role: measure
+
+  - name: method
+    type: string
+    description: Payment method used for the transaction
+    role: dimension
+
+measures:
+  - name: total_revenue
+    formula: SUM(amount_usd)
+    description: Total revenue generated from all payments
+
+  - name: average_payment_amount
+    formula: AVG(amount_usd)
+    description: Average payment amount in USD
+
+  - name: total_payments
+    formula: COUNT(payment_id)
+    description: Total number of payment records
+
+golden_queries:
+  - name: revenue_by_payment_method
+    description: Total revenue grouped by payment method
+    sql: |
+      SELECT method, SUM(amount_usd) AS total_revenue
+      FROM payments
+      GROUP BY method;
+
+  - name: revenue_by_payment_method_and_plan
+    description: Total revenue grouped by payment method and subscription plan
+    sql: |
+      SELECT p.method,
+             s.plan,
+             SUM(p.amount_usd) AS total_revenue
+      FROM payments p
+      JOIN subscriptions s ON p.subscription_id = s.subscription_id
+      GROUP BY p.method, s.plan
+      ORDER BY p.method, s.plan;
+
+  - name: revenue_by_plan_last_30_days
+    description: Total revenue by subscription plan over the last 30 days
+    sql: |
+      SELECT s.plan, SUM(p.amount_usd) AS total_revenue
+      FROM payments p
+      JOIN subscriptions s ON p.subscription_id = s.subscription_id
+      WHERE p.payment_date >= CURRENT_DATE - INTERVAL '30 days'
+      GROUP BY s.plan;
+
+  - name: revenue_by_plan
+    description: Total revenue grouped by subscription plan (all time)
+    sql: |
+      SELECT s.plan, SUM(p.amount_usd) AS total_revenue
+      FROM payments p
+      JOIN subscriptions s ON p.subscription_id = s.subscription_id
+      GROUP BY s.plan;
+
+  - name: quarterly_revenue_by_country_and_plan
+    description: Quarterly revenue trends by user country (region) and subscription plan
+    sql: |
+      SELECT date_trunc('quarter', p.payment_date)::date AS quarter,
+             u.country AS region,
+             s.plan,
+             SUM(p.amount_usd) AS total_revenue
+      FROM payments p
+      JOIN subscriptions s ON p.subscription_id = s.subscription_id
+      JOIN users u ON s.user_id = u.user_id
+      GROUP BY 1, 2, 3
+      ORDER BY 1, 2, 3;
+
+  - name: monthly_revenue_by_payment_method_and_plan
+    description: Monthly revenue trends by payment method and subscription plan for the most recent year in the data
+    sql: |
+      WITH latest_year AS (
+        SELECT date_trunc('year', MAX(payment_date))::date AS year_start
+        FROM payments
+      )
+      SELECT date_trunc('month', p.payment_date)::date AS month,
+             p.method AS payment_method,
+             s.plan,
+             SUM(p.amount_usd) AS total_revenue
+      FROM payments p
+      JOIN subscriptions s ON p.subscription_id = s.subscription_id
+      CROSS JOIN latest_year ly
+      WHERE p.payment_date >= ly.year_start
+        AND p.payment_date < ly.year_start + INTERVAL '1 year'
+      GROUP BY 1, 2, 3
+      ORDER BY 1, 2, 3;
